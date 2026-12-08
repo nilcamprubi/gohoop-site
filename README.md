@@ -13,4 +13,4 @@ python3 -m http.server 8000
 - `main.js`: scroll-driven animation between scenes
 - `assets/`: images and SVGs exported from Figma
 
-To do: replace the `href` of `#testflight-link` in `index.html` with the public TestFlight link.
+Beta buttons link to the public TestFlight: https://testflight.apple.com/join/Axr9cp3w
