@@ -1,0 +1,689 @@
+/* GoHoop website · scroll story (Figma page "Site", desktop 1440 x 1024) */
+
+:root {
+  /* Figma variables */
+  --neutral-black: #000000;
+  --neutral-white: #ffffff;
+  --label-primary: #ffffff;
+  --label-secondary: rgba(235, 235, 245, 0.7);
+  --accent: #f46a25;          /* Accent/Primary, Orange/500 */
+  --accent-pressed: #d25b20;  /* Accent/Pressed */
+  --separator-vibrant: #1a1a1a;
+
+  --font: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ease: cubic-bezier(0.42, 0, 0.58, 1); /* Figma "ease in and out" */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar { display: none; }
+
+/* Scroll is locked while the Privacy Policy overlay is open */
+html.is-locked { overflow: hidden; }
+
+body {
+  background: var(--neutral-black);
+  color: var(--label-primary);
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, p { font: inherit; }
+img { display: block; max-width: none; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Stage ---------- */
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Gives the page its scroll length; height is set in main.js */
+.scroll-track { width: 1px; }
+
+.stage {
+  --scale: 1;
+  --extra: 0px; /* width beyond the 1440 design, in design px (set in main.js) */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1440px + var(--extra));
+  height: 1024px;
+  transform: translate(-50%, -50%) scale(var(--scale));
+  background: var(--neutral-black);
+}
+
+/* Scene layers are scrubbed by scroll position in main.js (inline opacity / transform). */
+.layer { position: absolute; }
+
+.scenes {
+  position: absolute;
+  inset: 0;
+  transition: opacity 800ms var(--ease);
+}
+
+[inert] { pointer-events: none; }
+
+/* ---------- Hero Glow ---------- */
+
+.glow {
+  position: absolute;
+  left: calc(66px + var(--extra) / 2);
+  top: -194px;
+  width: 1308px;
+  height: 1288px;
+  pointer-events: none;
+}
+
+/* Figma: rotate 0 -> 120deg per 60 s. Same speed, run as a full turn so the loop has no jump. */
+.glow__orbit {
+  position: absolute;
+  inset: 0;
+  animation: glow-orbit 180s linear infinite;
+}
+
+.glow__orb {
+  position: absolute;
+  width: 670px;
+  height: 670px;
+  animation: glow-pulse 60s linear 1 both;
+}
+
+.glow__orb--a { left: 638px; top: 618px; }
+.glow__orb--b { left: 0; top: 0; }
+
+.glow__bleed { position: absolute; inset: -59.7%; }
+.glow__bleed img { width: 100%; height: 100%; }
+
+@keyframes glow-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/*
+  Figma keyframes animate the glow's own opacity: 0.1 <-> 0.35 three times, then settle at 0.292.
+  The exported SVG already bakes that opacity in (0.29), so the values here are relative to it
+  (0.1 / 0.29 = 0.345; 0.35 and 0.292 cap at 1).
+*/
+@keyframes glow-pulse {
+  0%   { opacity: 0.345; animation-timing-function: ease-in-out; }
+  5%   { opacity: 1;     animation-timing-function: ease-in-out; }
+  10%  { opacity: 0.345; animation-timing-function: ease-in-out; }
+  15%  { opacity: 1;     animation-timing-function: ease-in-out; }
+  20%  { opacity: 0.345; animation-timing-function: ease-in-out; }
+  25%  { opacity: 1;     animation-timing-function: ease-in-out; }
+  30%  { opacity: 0.345; animation-timing-function: ease-in-out; }
+  35%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* ---------- Court Lines ---------- */
+
+/*
+  The zoom (--cs, set in main.js) changes the court's real size rather than using a
+  transform scale, so the SVG lines are redrawn sharp at every zoom level.
+*/
+.court {
+  --cs: 1;
+  position: absolute;
+  left: calc(var(--extra) / 2);
+  top: 0;
+  width: calc(1440px * var(--cs));
+  height: calc(962px * var(--cs));
+  pointer-events: none;
+}
+
+.court__frame {
+  position: absolute;
+  left: calc(50% - 13.75px * var(--cs));
+  top: calc(50% - 113.87px * var(--cs));
+  width: calc(1614px * var(--cs));
+  height: calc(1244px * var(--cs));
+  overflow: hidden;
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+
+.court__img {
+  position: absolute;
+  left: calc(-87.81px * var(--cs));
+  top: calc(-90.06px * var(--cs));
+  width: calc(1759px * var(--cs));
+  height: calc(1373px * var(--cs));
+}
+
+/* ---------- Buttons (Liquid Glass, Glass Prominent) ---------- */
+
+.btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1000px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 50%),
+    var(--accent);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 8px 15px rgba(0, 0, 0, 0.02);
+  color: var(--neutral-white);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.btn:hover { filter: brightness(1.07); }
+
+.btn:active {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 50%),
+    var(--accent-pressed);
+  transform: scale(0.98);
+}
+
+.btn:focus-visible,
+.nav__link:focus-visible,
+.logo:focus-visible,
+.footer__note:focus-visible {
+  outline: 2px solid var(--neutral-white);
+  outline-offset: 4px;
+}
+
+.btn--lg { height: 68px; padding: 0 30px; font-size: 32px; }
+.btn--md { height: 52px; padding: 0 22px; font-size: 26px; }
+
+/* ---------- Logo (GOHOOP logo-O sticker) ---------- */
+
+.logo {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 156px;
+  height: 60px;
+  border-radius: 8px;
+}
+
+.logo__g,
+.logo__hoop {
+  position: absolute;
+  top: 7.44px;
+  color: var(--label-primary);
+  font-weight: 800;
+  font-size: 42.233px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.logo__g { left: 7.44px; }
+.logo__hoop { left: 67.44px; }
+
+.logo__icon {
+  position: absolute;
+  left: 30.79px;
+  top: 19.27px;
+  width: 31.256px;
+  height: 31.256px;
+  overflow: hidden;
+  border: 2.047px solid var(--accent);
+  border-radius: 73.349px;
+  background: #1a1a1a;
+}
+
+.logo__ball {
+  position: absolute;
+  left: 0;
+  top: -0.06px;
+  width: 31.256px;
+  height: 31.302px;
+}
+
+.logo__ball .logo__bleed { position: absolute; inset: -1.49% -1.68% -1.68% -1.69%; }
+
+.logo__ring {
+  position: absolute;
+  left: 13.06px;
+  top: 13.06px;
+  width: 36.326px;
+  height: 36.326px;
+}
+
+.logo__ring .logo__bleed { position: absolute; inset: -8.08%; }
+.logo__bleed img { width: 100%; height: 100%; }
+
+/* ---------- Nav ---------- */
+
+.nav {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 120px;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.nav__link {
+  color: var(--label-primary);
+  font-size: 26px;
+  line-height: 32px;
+  white-space: nowrap;
+  border-radius: 4px;
+  transition: color 150ms ease;
+}
+
+.nav__link:hover { color: var(--accent); }
+
+/* ---------- 01 · Hero ---------- */
+
+.hero {
+  left: 120px;
+  top: 252px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.hero__headline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--label-primary);
+}
+
+.hero__lead {
+  font-weight: 400;
+  font-size: 88px;
+  line-height: 1;
+}
+
+.hero__big {
+  font-weight: 700;
+  font-size: 168px;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+/* Same style as the feature body text */
+.hero__sub {
+  width: 520px;
+  color: var(--label-secondary);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+/* ---------- 02 · Any court (tagline) ---------- */
+
+.tagline {
+  left: 0;
+  top: 380px;
+  width: 100%;
+  color: var(--label-primary);
+  font-weight: 700;
+  font-size: 112px;
+  line-height: 0.9;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- 04-07 · Features ---------- */
+
+.features {
+  inset: 0;
+  pointer-events: none;
+}
+
+.feature {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.feature__text {
+  position: absolute;
+  left: 56px;
+  width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 64px;
+  overflow: hidden;
+}
+
+.feature--1 .feature__text { top: 222px; }
+.feature--2 .feature__text { top: 260px; padding-bottom: 32px; }
+.feature--3 .feature__text { top: 168px; }
+.feature--4 .feature__text { top: 222px; }
+
+.feature__eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0.64px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.feature__title {
+  width: 100%;
+  color: var(--label-primary);
+  font-weight: 700;
+  font-size: 80px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.feature__body {
+  width: 100%;
+  color: var(--label-secondary);
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.feature--1 .feature__body { height: 128px; letter-spacing: -0.3px; }
+
+.feature__visual {
+  position: absolute;
+  object-fit: cover;
+}
+
+.feature__visual--portrait { left: calc(820px + var(--extra) * 0.694); top: 184px; width: 360px; height: 736px; }
+.feature__visual--landscape { left: calc(676px + var(--extra) * 0.694); top: 396px; width: 644px; height: 315px; }
+.feature__visual--3a { top: 232px; }
+.feature__visual--3b { top: 603px; }
+
+.progress {
+  position: absolute;
+  left: 120px;
+  top: 920px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress__seg {
+  position: relative;
+  width: 64px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.progress__fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--accent);
+  opacity: 0;
+}
+
+.progress__count {
+  color: var(--label-secondary);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: normal;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 08 · Privacy ---------- */
+
+.privacy { inset: 0; }
+
+.privacy__content {
+  position: absolute;
+  left: calc(170px + var(--extra) / 2);
+  top: 226px;
+  width: 1100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.spacer { display: block; width: 10px; flex: none; }
+
+.privacy__badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.privacy__lock {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.privacy__lock img {
+  position: absolute;
+  left: 21.67%;
+  top: 13.33%;
+}
+
+.privacy__eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0.64px;
+  white-space: nowrap;
+}
+
+.privacy__title {
+  color: var(--label-primary);
+  font-weight: 700;
+  font-size: 112px;
+  line-height: 0.95;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.privacy__body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 950px;
+  height: 96px;
+  color: var(--label-secondary);
+  font-size: 36px;
+  line-height: 40px;
+  text-align: center;
+}
+
+/* ---------- 09 · Team ---------- */
+
+.team {
+  left: calc(120px + var(--extra) / 2);
+  top: 286px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 64px;
+}
+
+.team__title {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 72px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.team__members {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.member {
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.member .spacer { height: 12px; }
+
+.member__photo {
+  width: 180px;
+  height: 320px;
+  border-radius: 24px;
+  object-fit: cover;
+}
+
+.member__name {
+  color: var(--label-primary);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.member__role {
+  width: 100%;
+  color: var(--label-secondary);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+/* ---------- 10 · Recap & beta ---------- */
+
+.recap { inset: 0; }
+
+.recap__content {
+  position: absolute;
+  left: calc(120px + var(--extra) / 2);
+  top: 50%;
+  width: 1200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 60px;
+  transform: translateY(-50%);
+}
+
+.recap__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.recap__title {
+  color: var(--label-primary);
+  font-weight: 700;
+  font-size: 144px;
+  line-height: 0.9;
+}
+
+.recap__body {
+  color: var(--label-secondary);
+  font-size: 36px;
+  line-height: 1;
+}
+
+.footer {
+  position: absolute;
+  left: 0;
+  top: 883px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 120px;
+  border-top: 1px solid var(--separator-vibrant);
+}
+
+.footer__note {
+  color: var(--label-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+a.footer__note { transition: color 150ms ease; }
+a.footer__note:hover { color: var(--label-primary); }
+
+/* ---------- Privacy Policy (to do) ---------- */
+
+.policy {
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 800ms var(--ease);
+}
+
+.stage.is-policy .scenes { opacity: 0; }
+.stage.is-policy .policy { opacity: 1; }
+
+.policy__title {
+  position: absolute;
+  left: 120px;
+  top: 200px;
+  color: var(--label-primary);
+  font-weight: 700;
+  font-size: 96px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.policy__note {
+  position: absolute;
+  left: 120px;
+  top: 320px;
+  color: var(--label-secondary);
+  font-size: 32px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .glow__orbit,
+  .glow__orb { animation: none; }
+  .glow__orb { opacity: 1; }
+}

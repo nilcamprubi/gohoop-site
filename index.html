@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoHoop · Your digital basketball teammate</title>
+  <meta name="description" content="GoHoop counts your shots, sets your weekly goals and reacts to every session like a teammate would.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!--
+    Scroll story, desktop 1440 x 1024 (Figma page "Site").
+    One fixed stage that scales to fit the window. The page scrolls normally and
+    the scroll position scrubs the animation between scenes (see main.js).
+  -->
+  <main class="viewport">
+    <div class="stage" id="stage">
+      <div class="scenes">
+
+      <!-- Hero Glow (scenes 0-5) -->
+      <div class="glow" aria-hidden="true">
+        <div class="glow__orbit">
+          <div class="glow__orb glow__orb--a">
+            <div class="glow__bleed"><img src="assets/glow-orange-a.svg" alt="" width="1470" height="1470"></div>
+          </div>
+          <div class="glow__orb glow__orb--b">
+            <div class="glow__bleed"><img src="assets/glow-orange-b.svg" alt="" width="1470" height="1470"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Court Lines: zooms 2.5x on scene 1, 4x and fades out on scene 2 -->
+      <div class="court" aria-hidden="true">
+        <div class="court__frame">
+          <img class="court__img" src="assets/court.svg" alt="" width="1759" height="1373">
+        </div>
+      </div>
+
+      <!-- 01 · Hero -->
+      <section class="layer hero" aria-labelledby="hero-title">
+        <h1 class="hero__headline" id="hero-title">
+          <span class="hero__lead">Your digital</span>
+          <span class="hero__big">Basketball<br>teammate</span>
+        </h1>
+        <p class="hero__sub">GoHoop counts your shots, sets your weekly goals and reacts to every session like a teammate would.</p>
+        <a class="btn btn--lg" href="#beta">Try beta</a>
+      </section>
+
+      <!-- 02 · Any court -->
+      <h2 class="layer tagline">ANY COURT, ANY PLAYER,<br>EVERY SHOT COUNTS</h2>
+
+      <!-- 04-07 · Features -->
+      <section class="layer features" aria-label="Features">
+        <article class="feature feature--1">
+          <div class="feature__text">
+            <p class="feature__eyebrow">Shooting Ring</p>
+            <h2 class="feature__title">Close your ring. Every week.</h2>
+            <p class="feature__body">One weekly goal, shown as a ring on your home screen. Every session fills it, so progress comes from showing up, not from one good day.</p>
+          </div>
+          <img class="feature__visual feature__visual--portrait" src="assets/feature-1.png" width="360" height="736"
+               alt="GoHoop Week Summary screen with the weekly shooting ring at 142 of 200 shots made">
+        </article>
+
+        <article class="feature feature--2">
+          <div class="feature__text">
+            <p class="feature__eyebrow">SMART Shot tracking</p>
+            <h2 class="feature__title">Counts ALL your shots.</h2>
+            <p class="feature__body">GoHoop finds the ball and the hoop and counts every make and miss live, even on a busy court. Put your phone anywhere with the hoop in view, on a tripod or without one.</p>
+          </div>
+          <img class="feature__visual feature__visual--landscape" src="assets/feature-2.png" width="644" height="315"
+               alt="Live session in landscape: Player locked, all ready, go hoop">
+        </article>
+
+        <article class="feature feature--3">
+          <div class="feature__text">
+            <p class="feature__eyebrow">Alone or together</p>
+            <h2 class="feature__title">Two modes. Everyone gets their own STATS.</h2>
+            <p class="feature__body">Train solo, or share one court and one camera with friends. GoHoop recognizes each player, keeps everyone’s stats apart and ranks you on friends leaderboards.</p>
+          </div>
+          <img class="feature__visual feature__visual--landscape feature__visual--3a" src="assets/feature-3a.png" width="644" height="315"
+               alt="Solo session tracking one player on an outdoor court">
+          <img class="feature__visual feature__visual--landscape feature__visual--3b" src="assets/feature-3b.png" width="644" height="315"
+               alt="Group session tracking three players, each labelled P1, P2 and P3">
+        </article>
+
+        <article class="feature feature--4">
+          <div class="feature__text">
+            <p class="feature__eyebrow">Stats and highlights</p>
+            <h2 class="feature__title">See your game. Share your best shots.</h2>
+            <p class="feature__body">After every session GoHoop breaks down your stats by shot type and cuts your highlights. Share them to Instagram in one tap, with your stats in the clip.</p>
+          </div>
+          <img class="feature__visual feature__visual--portrait" src="assets/feature-4.png" width="360" height="736"
+               alt="Highlights screen playing a clip of a made shot with its ball trail">
+        </article>
+
+        <div class="progress" aria-hidden="true">
+          <span class="progress__seg"><span class="progress__fill"></span></span>
+          <span class="progress__seg"><span class="progress__fill"></span></span>
+          <span class="progress__seg"><span class="progress__fill"></span></span>
+          <span class="progress__seg"><span class="progress__fill"></span></span>
+          <span class="progress__count" id="progress-count">01 / 04</span>
+        </div>
+      </section>
+
+      <!-- 08 · Privacy -->
+      <section class="layer privacy" aria-labelledby="privacy-title">
+        <div class="privacy__content">
+          <div class="spacer" style="height: 8px"></div>
+          <div class="privacy__badge">
+            <div class="privacy__lock"><img src="assets/lock.svg" alt="" width="68" height="88"></div>
+            <p class="privacy__eyebrow">PRIVACY</p>
+          </div>
+          <h2 class="privacy__title" id="privacy-title">YOUR FOOTAGE STAYS<br>ON YOUR PHONE.</h2>
+          <p class="privacy__body">GoHoop processes all your sessions on-device and they are never used to train our models.</p>
+          <div class="spacer" style="height: 16px"></div>
+          <a class="btn btn--lg" href="#privacy-policy">Read our Privacy Policy</a>
+        </div>
+      </section>
+
+      <!-- 09 · Team -->
+      <section class="layer team" aria-labelledby="team-title">
+        <h2 class="team__title" id="team-title">THE TEAM BEHIND GOHOOP</h2>
+        <ul class="team__members">
+          <li class="member"><img class="member__photo" src="assets/team-jarvis.jpg" alt="" width="180" height="320"><span class="spacer"></span><p class="member__name">JARVIS</p><p class="member__role">Tech Lead</p></li>
+          <li class="member"><img class="member__photo" src="assets/team-jason.jpg" alt="" width="180" height="320"><span class="spacer"></span><p class="member__name">JASON</p><p class="member__role">AI Engineer</p></li>
+          <li class="member"><img class="member__photo" src="assets/team-lio.jpg" alt="" width="180" height="320"><span class="spacer"></span><p class="member__name">LIO</p><p class="member__role">Frontend Developer</p></li>
+          <li class="member"><img class="member__photo" src="assets/team-brio.jpg" alt="" width="180" height="320"><span class="spacer"></span><p class="member__name">BRIO</p><p class="member__role">Main Character &amp; Developer</p></li>
+          <li class="member"><img class="member__photo" src="assets/team-nil.jpg" alt="" width="180" height="320"><span class="spacer"></span><p class="member__name">NIL</p><p class="member__role">Senior Designer</p></li>
+          <li class="member"><img class="member__photo" src="assets/team-alena.jpg" alt="" width="180" height="320"><span class="spacer"></span><p class="member__name">ALENA</p><p class="member__role">Product Manager</p></li>
+        </ul>
+      </section>
+
+      <!-- 10 · Recap & beta -->
+      <section class="layer recap" aria-labelledby="recap-title">
+        <div class="recap__content">
+          <div class="recap__text">
+            <h2 class="recap__title" id="recap-title">LET’S GO HOOP.</h2>
+            <p class="recap__body">Become a beta tester. Get GoHoop early on TestFlight.</p>
+          </div>
+          <!-- TODO: replace href with the public TestFlight link -->
+          <a class="btn btn--lg" id="testflight-link" href="#beta">Join the beta</a>
+        </div>
+        <footer class="footer">
+          <a class="logo" href="#hero" aria-label="GoHoop, back to start">
+            <span class="logo__g" aria-hidden="true">G</span>
+            <span class="logo__hoop" aria-hidden="true">HOOP</span>
+            <span class="logo__icon" aria-hidden="true">
+              <span class="logo__ball"><span class="logo__bleed"><img src="assets/logo-ball.svg" alt="" width="32.3089" height="32.2954"></span></span>
+              <span class="logo__ring"><span class="logo__bleed"><img src="assets/logo-ring.png" alt="" width="42.195" height="42.195"></span></span>
+            </span>
+          </a>
+          <a class="footer__note" href="https://www.instagram.com/app.gohoop/" target="_blank" rel="noopener">Instagram @app.gohoop</a>
+          <p class="footer__note">© 2026 GoHoop.</p>
+        </footer>
+      </section>
+
+      </div>
+
+      <!-- Privacy Policy (to do): click, Esc or up arrow goes back to Privacy -->
+      <section class="layer policy" inert aria-labelledby="policy-title">
+        <h2 class="policy__title" id="policy-title">PRIVACY POLICY</h2>
+        <p class="policy__note">Placeholder. This page will be designed later.</p>
+        <button class="sr-only" type="button" data-back>Back to Privacy</button>
+      </section>
+
+      <!-- Nav (every scene) -->
+      <header class="nav">
+        <a class="logo" href="#hero" aria-label="GoHoop, back to start">
+          <span class="logo__g" aria-hidden="true">G</span>
+          <span class="logo__hoop" aria-hidden="true">HOOP</span>
+          <span class="logo__icon" aria-hidden="true">
+            <span class="logo__ball"><span class="logo__bleed"><img src="assets/logo-ball.svg" alt="" width="32.3089" height="32.2954"></span></span>
+            <span class="logo__ring"><span class="logo__bleed"><img src="assets/logo-ring.png" alt="" width="42.195" height="42.195"></span></span>
+          </span>
+        </a>
+        <nav class="nav__links" aria-label="Main">
+          <a class="nav__link" href="#team">About Us</a>
+          <a class="btn btn--md" href="#beta">Try beta</a>
+        </nav>
+      </header>
+    </div>
+  </main>
+  <div class="scroll-track" aria-hidden="true"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>
