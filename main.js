@@ -49,6 +49,7 @@
   let offsets = []; // offsets[k] = scroll position where scene k sits
   let currentScene = -1;
   let policyOpen = false;
+  let layoutWidth = 0, layoutHeight = 0;
 
   /* ---------- Maths ---------- */
 
@@ -92,6 +93,8 @@
   function layout() {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
+    layoutWidth = vw;
+    layoutHeight = vh;
     // Scale to the window height; the stage then widens to fill the window
     // (design is 1440 wide, grows up to MAX_STAGE_W on very wide screens).
     const scale = Math.min(vw / STAGE_W, vh / STAGE_H);
@@ -121,10 +124,19 @@
 
   /* ---------- Render ---------- */
 
+  function setStyle(node, property, value) {
+    if (node.style[property] !== value) node.style[property] = value;
+  }
+
   function setLayer(node, opacity, transform) {
-    node.style.opacity = String(opacity);
-    if (transform !== undefined) node.style.transform = transform;
-    node.inert = opacity < 0.5;
+    setStyle(node, "opacity", String(opacity));
+    if (transform !== undefined) setStyle(node, "transform", transform);
+    const inert = opacity < 0.5;
+    if (node.inert !== inert) node.inert = inert;
+  }
+
+  function updateGlow() {
+    el.glow.classList.toggle("is-paused", document.hidden || Number(el.glow.style.opacity) === 0);
   }
 
   function render() {
@@ -135,12 +147,12 @@
     const cy = track(p, [[0, 0], [1, -560], [2, -1268]]);
     const cs = track(p, [[0, 1], [1, 2.5], [2, 4]]);
     const courtOpacity = track(p, [[1, 1], [2, 0]]);
-    el.court.style.setProperty("--cs", String(cs));
-    el.court.style.transform = `translate(${cx}px, ${cy}px)`;
-    el.court.style.opacity = String(courtOpacity);
-    el.court.style.visibility = courtOpacity > 0 ? "visible" : "hidden";
+    setStyle(el.court, "transform", `translate(${cx}px, ${cy}px) scale(${cs})`);
+    setStyle(el.court, "opacity", String(courtOpacity));
+    setStyle(el.court, "visibility", courtOpacity > 0 ? "visible" : "hidden");
 
-    el.glow.style.opacity = String(track(p, [[5, 1], [6, 0]]));
+    setStyle(el.glow, "opacity", String(track(p, [[5, 1], [6, 0]])));
+    updateGlow();
 
     setLayer(el.hero, track(p, [[0, 1], [1, 0]]), `translateY(${track(p, [[0, 0], [1, -160]])}px)`);
     setLayer(el.tagline, track(p, [[0, 0], [1, 1], [2, 0]]), `translateY(${track(p, [[0, 60], [1, 0], [2, -160]])}px)`);
@@ -153,8 +165,9 @@
       track(p, [[4, 0], [5, 1]]),
     ];
     features.forEach((node, i) => setLayer(node, featureOpacity[i]));
-    progressFills.forEach((node, i) => { node.style.opacity = String(featureOpacity[i]); });
-    counter.textContent = `0${clamp(Math.round(p) - 1, 1, 4)} / 04`;
+    progressFills.forEach((node, i) => setStyle(node, "opacity", String(featureOpacity[i])));
+    const progress = `0${clamp(Math.round(p) - 1, 1, 4)} / 04`;
+    if (counter.textContent !== progress) counter.textContent = progress;
 
     setLayer(el.privacy, track(p, [[5, 0], [6, 1], [7, 0]]));
     setLayer(el.team, track(p, [[6, 0], [7, 1], [8, 0]]));
@@ -185,6 +198,7 @@
   function openPolicy() {
     if (policyOpen) return;
     policyOpen = true;
+    window.addEventListener("wheel", onPolicyWheel, { passive: false });
     if (Math.abs(window.scrollY - offsets[PRIVACY]) > 2) window.scrollTo(0, offsets[PRIVACY]);
     document.documentElement.classList.add("is-locked");
     stage.classList.add("is-policy");
@@ -196,6 +210,7 @@
   function closePolicy({ restoreHash = true } = {}) {
     if (!policyOpen) return;
     policyOpen = false;
+    window.removeEventListener("wheel", onPolicyWheel);
     document.documentElement.classList.remove("is-locked");
     stage.classList.remove("is-policy");
     stage.querySelector(".scenes").inert = false;
@@ -223,11 +238,10 @@
   window.addEventListener("hashchange", () => navigateTo(window.location.hash.slice(1)));
 
   // Privacy Policy placeholder: scroll up, up arrow, Esc or swipe down goes back
-  window.addEventListener("wheel", (event) => {
-    if (!policyOpen) return;
+  function onPolicyWheel(event) {
     event.preventDefault();
     if (event.deltaY < -4) closePolicy();
-  }, { passive: false });
+  }
 
   window.addEventListener("keydown", (event) => {
     if (!policyOpen) return;
@@ -249,11 +263,18 @@
   /* ---------- Start ---------- */
 
   window.addEventListener("scroll", requestRender, { passive: true });
+  document.addEventListener("visibilitychange", updateGlow);
+  let resizeFrame = 0;
   window.addEventListener("resize", () => {
-    const { k, t } = rawPosition(window.scrollY);
-    layout();
-    window.scrollTo(0, offsets[k] + t * stepPx[k]);
-    render();
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      if (document.documentElement.clientWidth === layoutWidth && window.innerHeight === layoutHeight) return;
+      const { k, t } = rawPosition(window.scrollY);
+      layout();
+      window.scrollTo(0, offsets[k] + t * stepPx[k]);
+      render();
+    });
   });
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";

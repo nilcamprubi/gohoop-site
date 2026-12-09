@@ -99,6 +99,9 @@ ul { list-style: none; }
   pointer-events: none;
 }
 
+.glow.is-paused .glow__orbit,
+.glow.is-paused .glow__orb { animation-play-state: paused; }
+
 /* Figma: rotate 0 -> 120deg per 60 s. Same speed, run as a full turn so the loop has no jump. */
 .glow__orbit {
   position: absolute;
@@ -143,36 +146,32 @@ ul { list-style: none; }
 
 /* ---------- Court Lines ---------- */
 
-/*
-  The zoom (--cs, set in main.js) changes the court's real size rather than using a
-  transform scale, so the SVG lines are redrawn sharp at every zoom level.
-*/
 .court {
-  --cs: 1;
   position: absolute;
   left: calc(var(--extra) / 2);
   top: 0;
-  width: calc(1440px * var(--cs));
-  height: calc(962px * var(--cs));
+  width: 1440px;
+  height: 962px;
+  transform-origin: top left;
   pointer-events: none;
 }
 
 .court__frame {
   position: absolute;
-  left: calc(50% - 13.75px * var(--cs));
-  top: calc(50% - 113.87px * var(--cs));
-  width: calc(1614px * var(--cs));
-  height: calc(1244px * var(--cs));
+  left: calc(50% - 13.75px);
+  top: calc(50% - 113.87px);
+  width: 1614px;
+  height: 1244px;
   overflow: hidden;
   transform: translate(-50%, -50%) rotate(180deg);
 }
 
 .court__img {
   position: absolute;
-  left: calc(-87.81px * var(--cs));
-  top: calc(-90.06px * var(--cs));
-  width: calc(1759px * var(--cs));
-  height: calc(1373px * var(--cs));
+  left: -87.81px;
+  top: -90.06px;
+  width: 1759px;
+  height: 1373px;
 }
 
 /* ---------- Buttons (Liquid Glass, Glass Prominent) ---------- */
