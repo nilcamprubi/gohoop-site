@@ -14,3 +14,5 @@ python3 -m http.server 8000
 - `assets/`: images and SVGs exported from Figma
 
 Beta buttons link to the public TestFlight: https://testflight.apple.com/join/Axr9cp3w
+
+Run the scroll behavior checks with `node tests/scroll.test.cjs`.
