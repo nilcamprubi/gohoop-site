@@ -19,7 +19,6 @@
     "team",                 // 7 · 09 Team
     "beta",                 // 8 · 10 Recap & beta
   ];
-  const PRIVACY = 6;
 
   // Figma durations for each step into scene 1..8. 800 ms = one window height of scroll.
   const STEP_MS = [800, 800, 600, 600, 600, 800, 800, 800];
@@ -198,23 +197,17 @@
   function openPolicy() {
     if (policyOpen) return;
     policyOpen = true;
-    window.addEventListener("wheel", onPolicyWheel, { passive: false });
-    if (Math.abs(window.scrollY - offsets[PRIVACY]) > 2) window.scrollTo(0, offsets[PRIVACY]);
     document.documentElement.classList.add("is-locked");
-    stage.classList.add("is-policy");
-    stage.querySelector(".scenes").inert = true;
-    el.policy.inert = false;
+    el.policy.showModal();
+    el.policy.scrollTop = 0;
     history.replaceState(null, "", "#privacy-policy");
   }
 
   function closePolicy({ restoreHash = true } = {}) {
     if (!policyOpen) return;
     policyOpen = false;
-    window.removeEventListener("wheel", onPolicyWheel);
     document.documentElement.classList.remove("is-locked");
-    stage.classList.remove("is-policy");
-    stage.querySelector(".scenes").inert = false;
-    el.policy.inert = true;
+    el.policy.close();
     if (restoreHash) history.replaceState(null, "", `#${SCENES[currentScene]}`);
   }
 
@@ -232,32 +225,14 @@
       if (navigateTo(link.getAttribute("href").slice(1))) event.preventDefault();
       return;
     }
-    if (policyOpen && event.target.closest(".policy")) closePolicy();
   });
 
   window.addEventListener("hashchange", () => navigateTo(window.location.hash.slice(1)));
 
-  // Privacy Policy placeholder: scroll up, up arrow, Esc or swipe down goes back
-  function onPolicyWheel(event) {
+  $(".policy__back").addEventListener("click", () => closePolicy());
+  el.policy.addEventListener("cancel", (event) => {
     event.preventDefault();
-    if (event.deltaY < -4) closePolicy();
-  }
-
-  window.addEventListener("keydown", (event) => {
-    if (!policyOpen) return;
-    if (["ArrowUp", "PageUp", "Escape"].includes(event.key)) {
-      event.preventDefault();
-      closePolicy();
-    } else if (["ArrowDown", "PageDown", " ", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-    }
-  });
-
-  let touchY = null;
-  window.addEventListener("touchstart", (e) => { touchY = policyOpen ? e.touches[0].clientY : null; }, { passive: true });
-  window.addEventListener("touchend", (e) => {
-    if (touchY !== null && e.changedTouches[0].clientY - touchY > 50) closePolicy();
-    touchY = null;
+    closePolicy();
   });
 
   /* ---------- Start ---------- */
